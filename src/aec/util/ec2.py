@@ -21,16 +21,32 @@ def describe_running_instances_names(config: Config) -> Dict[str, Optional[str]]
     return describe_instances_names(config, {"instance-state-name": ["running"]})
 
 
-def describe_instances_names(
-    config: Config, filters: Optional[Dict[str, Sequence[str]]] = None
-) -> Dict[str, Optional[str]]:
+def describe_instances_names(config: Config, filters: Optional[Dict[str,
+    Sequence[str]]]=None) ->Dict[str, Optional[str]]:
     """List EC2 instance names in the region."""
-    ec2_client = boto3.client("ec2", region_name=config.get("region", None))
-
-    kwargs: DescribeArgs = {}
+    ec2 = boto3.client('ec2', region_name=config.region)
+    
+    # Convert filters to the format expected by boto3
+    boto3_filters = []
     if filters:
-        kwargs["Filters"] = [{"Name": k, "Values": v} for k, v in filters.items()]
-
-    response = ec2_client.describe_instances(**kwargs)
-
-    return {i["InstanceId"]: get_value(i, "Name") for r in response["Reservations"] for i in r["Instances"]}
+        for key, values in filters.items():
+            boto3_filters.append({
+                'Name': key,
+                'Values': list(values)
+            })
+    
+    # Describe instances with filters
+    if boto3_filters:
+        response = ec2.describe_instances(Filters=boto3_filters)
+    else:
+        response = ec2.describe_instances()
+    
+    # Extract instance IDs and names
+    instances_names = {}
+    for reservation in response['Reservations']:
+        for instance in reservation['Instances']:
+            instance_id = instance['InstanceId']
+            name = get_value(instance, 'Name')
+            instances_names[instance_id] = name
+    
+    return instances_names
