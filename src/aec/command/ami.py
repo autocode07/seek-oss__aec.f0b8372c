@@ -40,13 +40,7 @@ ami_keywords = {
 def fetch(config: Config, ami: str) -> Image:
     ami_matcher = ami_keywords.get(ami, None)
     if ami_matcher:
-        try:
-            # lookup the latest ami by name match
-            ami_details = describe(config, owner=ami_matcher.owner, name_match=ami_matcher.match_string)[0]
-        except IndexError:
-            raise RuntimeError(
-                f"Could not find ami with name matching {ami_matcher.match_string} owned by account {ami_matcher.owner}"
-            )
+        pass
     else:
         try:
             # lookup by ami id
