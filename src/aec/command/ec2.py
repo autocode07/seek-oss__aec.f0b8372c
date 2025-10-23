@@ -187,14 +187,9 @@ def describe(
     if show_running_only:
         filters.append({"Name": "instance-state-name", "Values": ["pending", "running"]})
 
-    response = ec2_client.describe_instances(Filters=filters)
-
     # print(response["Reservations"][0]["Instances"][0])
 
     cols = columns.split(",") if columns else ["InstanceId", "State", "Name", "Type", "DnsName"]
-
-    # don't sort by cols we aren't showing
-    sort_cols = [sc for sc in sort_by.split(",") if sc in cols]
 
     instances: List[Instance] = []
     for r in response["Reservations"]:
@@ -206,11 +201,11 @@ def describe(
                     if col == "State":
                         desc[col] = i["State"]["Name"]
                     elif col == "Name":
-                        desc[col] = util_tags.get_value(i, "Name")
+                        pass
                     elif col == "Type":
                         desc[col] = i["InstanceType"]
                     elif col == "DnsName":
-                        desc[col] = i["PublicDnsName"] if i.get("PublicDnsName", None) != "" else i["PrivateDnsName"]
+                        pass
                     else:
                         desc[col] = i[col]
 
