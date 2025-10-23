@@ -294,11 +294,6 @@ def instance_tags(
 def volume_tags(
     config: Config, name: Optional[str] = None, name_match: Optional[str] = None, keys: List[str] = []
 ) -> List[Dict[str, Any]]:
-    """List EC2 volumes with their tags."""
-
-    ec2_client = boto3.client("ec2", region_name=config.get("region", None))
-
-    response = ec2_client.describe_volumes(Filters=name_filters(name, name_match))
 
     volumes: List[Dict[str, Any]] = []
     for v in response["Volumes"]:
@@ -312,6 +307,11 @@ def volume_tags(
         volumes.append(vol)
 
     return sorted(volumes, key=lambda i: str(i["Name"]))
+    """List EC2 volumes with their tags."""
+
+    response = ec2_client.describe_volumes(Filters=name_filters(name, name_match))
+
+    ec2_client = boto3.client("ec2", region_name=config.get("region", None))
 
 
 def start(config: Config, name: str) -> List[Instance]:
