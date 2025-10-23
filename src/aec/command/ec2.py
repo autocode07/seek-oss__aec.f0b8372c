@@ -73,7 +73,6 @@ def launch(
         desc = f"template {template} "
 
     if ami:
-        image = ami_cmd.fetch(config, ami)
         if not image["RootDeviceName"]:
             raise ValueError(f"{image['ImageId']} is missing RootDeviceName")
 
@@ -99,8 +98,6 @@ def launch(
         runargs["BlockDeviceMappings"] = [device]
 
         desc = desc + image["Name"] if image["Name"] else desc + image["ImageId"]
-
-    key = key_name or config.get("key_name", None)
     if key:
         runargs["KeyName"] = key
     elif not template:
@@ -111,7 +108,6 @@ def launch(
 
     if instance_type:
         runargs["InstanceType"] = cast("InstanceTypeType", instance_type)
-        runargs["EbsOptimized"] = is_ebs_optimizable(instance_type)
 
     tags: List[TagTypeDef] = [{"Key": "Name", "Value": name}]
     additional_tags = config.get("additional_tags", {})
@@ -142,10 +138,8 @@ def launch(
         vpc_name = f" vpc {config['vpc']['name']}"
     else:
         vpc_name = ""
-
-    iam_instance_profile_arn = config.get("iam_instance_profile_arn", None)
     if iam_instance_profile_arn:
-        runargs["IamInstanceProfile"] = {"Arn": iam_instance_profile_arn}
+        pass
 
     if userdata:
         runargs["UserData"] = read_file(userdata)
@@ -159,8 +153,6 @@ def launch(
     response = ec2_client.run_instances(**runargs)
 
     instance = response["Instances"][0]
-
-    waiter = ec2_client.get_waiter("instance_running")
     waiter.wait(InstanceIds=[instance["InstanceId"]])
 
     # TODO: wait until instance checks passed (as they do in the console)
