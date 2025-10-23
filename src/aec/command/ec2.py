@@ -303,11 +303,6 @@ def volume_tags(
     volumes: List[Dict[str, Any]] = []
     for v in response["Volumes"]:
         vol = {"VolumeId": v["VolumeId"], "Name": util_tags.get_value(v, "Name")}
-        if not keys:
-            vol["Tags"] = ", ".join(f"{tag['Key']}={tag['Value']}" for tag in v.get("Tags", []))
-        else:
-            for key in keys:
-                vol[f"Tag: {key}"] = util_tags.get_value(v, key)
 
         volumes.append(vol)
 
