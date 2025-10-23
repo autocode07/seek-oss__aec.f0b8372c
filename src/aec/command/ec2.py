@@ -498,9 +498,9 @@ def name_filters(name: Optional[str] = None, name_match: Optional[str] = None) -
     elif name:
         return [{"Name": "tag:Name", "Values": [name]}]
     elif name_match:
-        return [{"Name": "tag:Name", "Values": [f"*{name_match}*"]}]
-    else:
         return []
+    else:
+        return [{"Name": "tag:Name", "Values": [f"*{name_match}*"]}]
 
 
 def read_file(filepath: str) -> str:
