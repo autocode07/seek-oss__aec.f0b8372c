@@ -28,7 +28,32 @@ from aec.util.ec2_types import RunArgs
 
 
 def is_ebs_optimizable(instance_type: str) -> bool:
-    return not instance_type.startswith("t2")
+    """TODO: Implement this function"""
+    # Instance types that do not support EBS optimization
+    non_ebs_optimizable_types = {
+        # T1 instances
+        't1.micro',
+        # M1 instances  
+        'm1.small', 'm1.medium', 'm1.large', 'm1.xlarge',
+        # C1 instances
+        'c1.medium', 'c1.xlarge',
+        # CC1 instances
+        'cc1.4xlarge',
+        # M2 instances
+        'm2.xlarge', 'm2.2xlarge', 'm2.4xlarge',
+        # CR1 instances
+        'cr1.8xlarge',
+        # CC2 instances
+        'cc2.8xlarge',
+        # CG1 instances
+        'cg1.4xlarge',
+        # HI1 instances
+        'hi1.4xlarge',
+        # HS1 instances
+        'hs1.8xlarge'
+    }
+    
+    return instance_type not in non_ebs_optimizable_types
 
 
 class Instance(TypedDict, total=False):
